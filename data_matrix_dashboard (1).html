@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTM Structure Overview - Gourmet Foods</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --timberwolf: #d3d0cb;
+            --sandy-brown: #ed9a57;
+            --davys-gray: #4d4847;
+            --orange-pantone: #f36621;
+            --mint-cream: #e5ece9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--mint-cream) 0%, var(--timberwolf) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--davys-gray);
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(77, 72, 71, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 236, 233, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid var(--orange-pantone);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--davys-gray);
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .header .brand {
+            color: var(--orange-pantone);
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--sandy-brown);
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        .metrics-section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--davys-gray);
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--sandy-brown);
+            border-radius: 2px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--orange-pantone), var(--sandy-brown));
+            color: white;
+            padding: 30px 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(243, 102, 33, 0.25);
+            transform: translateY(0);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 45px rgba(243, 102, 33, 0.35);
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .metric-label {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 35px;
+            margin-bottom: 50px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(77, 72, 71, 0.1);
+            border: 2px solid var(--mint-cream);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(77, 72, 71, 0.15);
+            border-color: var(--sandy-brown);
+        }
+
+        .chart-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--davys-gray);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        .heatmap-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(77, 72, 71, 0.1);
+            border: 2px solid var(--mint-cream);
+            margin-bottom: 40px;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .heatmap-cell {
+            background: var(--mint-cream);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .heatmap-cell:hover {
+            border-color: var(--orange-pantone);
+            transform: scale(1.05);
+        }
+
+        .heatmap-cell.high {
+            background: linear-gradient(135deg, var(--orange-pantone), var(--sandy-brown));
+            color: white;
+        }
+
+        .heatmap-cell.medium {
+            background: linear-gradient(135deg, var(--sandy-brown), var(--timberwolf));
+            color: var(--davys-gray);
+        }
+
+        .heatmap-cell.low {
+            background: var(--mint-cream);
+            color: var(--davys-gray);
+        }
+
+        .heatmap-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .heatmap-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 35px;
+            margin-bottom: 40px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(77, 72, 71, 0.1);
+            border: 2px solid var(--mint-cream);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--mint-cream);
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, var(--davys-gray), #666);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: var(--mint-cream);
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(237, 154, 87, 0.1);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .data-table td:last-child {
+            font-weight: 700;
+            color: var(--orange-pantone);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: 20px;
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>RTM Structure <span class="brand">Overview</span></h1>
+            <p>Gourmet Foods Distribution Network Overview</p>
+        </div>
+
+        <div class="metrics-section">
+            <h2 class="section-title">Key Performance Indicators</h2>
+            <div class="metrics-grid" id="metricsGrid">
+                <!-- Metrics will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="heatmap-container">
+            <h2 class="section-title">Regional Performance Heatmap</h2>
+            <div class="heatmap-grid" id="heatmapGrid">
+                <!-- Heatmap will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="analysis-grid">
+            <div class="chart-container">
+                <h3 class="chart-title">Distinct Zones by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="zonesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Customer Distribution by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="customersChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Territory Distribution by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="territoriesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Customer Type Distribution</h3>
+                <div class="chart-wrapper">
+                    <canvas id="customerTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Distributor Category Analysis</h3>
+                <div class="chart-wrapper">
+                    <canvas id="distributorCategoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Regional Market Share</h3>
+                <div class="chart-wrapper">
+                    <canvas id="marketShareChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-tables">
+            <div class="table-container">
+                <h3 class="chart-title">Zones by Region Analysis</h3>
+                <table class="data-table" id="zonesTable">
+                    <!-- Table will be populated by JavaScript -->
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="chart-title">Customer Distribution Summary</h3>
+                <table class="data-table" id="customersTable">
+                    <!-- Table will be populated by JavaScript -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data based on your analysis matrix
+        const regionData = [
+            { region: 'BWP', zones: 5, customers: 54, territories: 50 },
+            { region: 'FSD', zones: 5, customers: 43, territories: 41 },
+            { region: 'GUJ', zones: 7, customers: 88, territories: 84 },
+            { region: 'KHI', zones: 4, customers: 28, territories: 26 },
+            { region: 'KSR', zones: 3, customers: 27, territories: 26 },
+            { region: 'LHR', zones: 4, customers: 709, territories: 42 },
+            { region: 'MTN', zones: 7, customers: 152, territories: 59 },
+            { region: 'PSW', zones: 6, customers: 60, territories: 58 },
+            { region: 'RWP', zones: 9, customers: 80, territories: 78 },
+            { region: 'SGD', zones: 5, customers: 48, territories: 46 },
+            { region: 'SND', zones: 4, customers: 23, territories: 22 },
+            { region: 'SWL', zones: 4, customers: 33, territories: 33 }
+        ];
+
+        // Gourmet color palette
+        const gourmetColors = {
+            primary: ['#f36621', '#ed9a57', '#d3d0cb', '#4d4847', '#e5ece9'],
+            gradient: ['#f36621', '#ed9a57', '#d99c47', '#c69f37', '#b3a327'],
+            background: 'rgba(243, 102, 33, 0.1)',
+            border: '#f36621'
+        };
+
+        // Calculate totals
+        const totals = {
+            zones: regionData.reduce((sum, r) => sum + r.zones, 0),
+            territories: regionData.reduce((sum, r) => sum + r.territories, 0),
+            customers: regionData.reduce((sum, r) => sum + r.customers, 0),
+            distributors: Math.round(1345 * 0.4216), // 42.16% of total
+            keyAccounts: Math.round(1345 * 0.5784), // 57.84% of total
+            gold: Math.round(1345 * 0.1807), // 18.07% of total
+            silver: Math.round(1345 * 0.2409) // 24.09% of total
+        };
+
+        // Populate metrics
+        const metricsData = [
+            { label: 'Total Zones', value: totals.zones },
+            { label: 'Total Territories', value: totals.territories },
+            { label: 'Total Customers', value: totals.customers },
+            { label: 'Distributors', value: totals.distributors },
+            { label: 'Key Accounts', value: totals.keyAccounts },
+            { label: 'Gold Distributors', value: totals.gold },
+            { label: 'Silver Distributors', value: totals.silver }
+        ];
+
+        const metricsGrid = document.getElementById('metricsGrid');
+        metricsData.forEach((metric, index) => {
+            const card = document.createElement('div');
+            card.className = 'metric-card';
+            card.innerHTML = `
+                <div class="metric-value">${metric.value.toLocaleString()}</div>
+                <div class="metric-label">${metric.label}</div>
+            `;
+            metricsGrid.appendChild(card);
+        });
+
+        // Create heatmap
+        const maxCustomers = Math.max(...regionData.map(r => r.customers));
+        const heatmapGrid = document.getElementById('heatmapGrid');
+        
+        regionData.forEach(region => {
+            const intensity = region.customers / maxCustomers;
+            const cell = document.createElement('div');
+            cell.className = `heatmap-cell ${intensity > 0.7 ? 'high' : intensity > 0.3 ? 'medium' : 'low'}`;
+            cell.innerHTML = `
+                <div class="heatmap-value">${region.customers}</div>
+                <div class="heatmap-label">${region.region}</div>
+            `;
+            heatmapGrid.appendChild(cell);
+        });
+
+        // Chart configurations
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif';
+        Chart.defaults.color = '#4d4847';
+
+        // Zones by Region - Horizontal Bar Chart
+        new Chart(document.getElementById('zonesChart'), {
+            type: 'bar',
+            data: {
+                labels: regionData.map(r => r.region),
+                datasets: [{
+                    label: 'Zones',
+                    data: regionData.map(r => r.zones),
+                    backgroundColor: gourmetColors.primary[0],
+                    borderColor: gourmetColors.primary[0],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: gourmetColors.primary[3],
+                        titleColor: '#fff',
+                        bodyColor: '#fff'
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(77, 72, 71, 0.1)' },
+                        ticks: { color: gourmetColors.primary[3] }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: gourmetColors.primary[3] }
+                    }
+                }
+            }
+        });
+
+        // Customers by Region - Bar Chart
+        new Chart(document.getElementById('customersChart'), {
+            type: 'bar',
+            data: {
+                labels: regionData.map(r => r.region),
+                datasets: [{
+                    label: 'Customers',
+                    data: regionData.map(r => r.customers),
+                    backgroundColor: gourmetColors.primary[1],
+                    borderColor: gourmetColors.primary[1],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: gourmetColors.primary[3] }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(77, 72, 71, 0.1)' },
+                        ticks: { color: gourmetColors.primary[3] }
+                    }
+                }
+            }
+        });
+
+        // Territories by Region - Horizontal Bar Chart
+        new Chart(document.getElementById('territoriesChart'), {
+            type: 'bar',
+            data: {
+                labels: regionData.map(r => r.region),
+                datasets: [{
+                    label: 'Territories',
+                    data: regionData.map(r => r.territories),
+                    backgroundColor: gourmetColors.primary[2],
+                    borderColor: gourmetColors.primary[2],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(77, 72, 71, 0.1)' },
+                        ticks: { color: gourmetColors.primary[3] }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: gourmetColors.primary[3] }
+                    }
+                }
+            }
+        });
+
+        // Customer Type Distribution - Donut Chart
+        new Chart(document.getElementById('customerTypeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Distributors (42.16%)', 'Key Accounts (57.84%)'],
+                datasets: [{
+                    data: [42.16, 57.84],
+                    backgroundColor: [gourmetColors.primary[0], gourmetColors.primary[1]],
+                    borderColor: '#fff',
+                    borderWidth: 3,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: { size: 12, weight: '600' }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Distributor Category - Pie Chart
+        new Chart(document.getElementById('distributorCategoryChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Gold (18.07%)', 'Silver (24.09%)'],
+                datasets: [{
+                    data: [18.07, 24.09],
+                    backgroundColor: [gourmetColors.primary[0], gourmetColors.primary[2]],
+                    borderColor: '#fff',
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: { size: 12, weight: '600' }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Market Share by Region - Donut Chart
+        const topRegions = regionData.sort((a, b) => b.customers - a.customers).slice(0, 6);
+        const otherCustomers = regionData.slice(6).reduce((sum, r) => sum + r.customers, 0);
+        
+        const marketLabels = topRegions.map(r => r.region);
+        const marketData = topRegions.map(r => r.customers);
+        
+        if (otherCustomers > 0) {
+            marketLabels.push('Others');
+            marketData.push(otherCustomers);
+        }
+
+        new Chart(document.getElementById('marketShareChart'), {
+            type: 'doughnut',
+            data: {
+                labels: marketLabels,
+                datasets: [{
+                    data: marketData,
+                    backgroundColor: gourmetColors.gradient,
+                    borderColor: '#fff',
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: { size: 11, weight: '600' }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Populate tables
+        const zonesTable = document.getElementById('zonesTable');
+        zonesTable.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Region</th>
+                    <th>Total Zones</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${regionData.map(region => `
+                    <tr>
+                        <td>${region.region}</td>
+                        <td>${region.zones}</td>
+                    </tr>
+                `).join('')}
+                <tr style="border-top: 2px solid #f36621; font-weight: 700;">
+                    <td>Grand Total</td>
+                    <td>${totals.zones}</td>
+                </tr>
+            </tbody>
+        `;
+
+        const customersTable = document.getElementById('customersTable');
+        customersTable.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Region</th>
+                    <th>Customer Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${regionData.map(region => `
+                    <tr>
+                        <td>${region.region}</td>
+                        <td>${region.customers}</td>
+                    </tr>
+                `).join('')}
+                <tr style="border-top: 2px solid #f36621; font-weight: 700;">
+                    <td>Grand Total</td>
+                    <td>${totals.customers}</td>
+                </tr>
+            </tbody>
+        `;
+    </script>
+</body>
+</html>
