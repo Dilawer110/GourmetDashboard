@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTM Structure Overview - Gourmet Foods</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>RTM Structure <span class="brand">Overview</span></h1>
+            <p>Gourmet Foods Distribution Network Overview</p>
+        </div>
+
+        <div class="metrics-section">
+            <h2 class="section-title">Key Performance Indicators</h2>
+            <div class="metrics-grid" id="metricsGrid">
+                <!-- Metrics will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="heatmap-container">
+            <h2 class="section-title">Regional Performance Heatmap</h2>
+            <div class="heatmap-grid" id="heatmapGrid">
+                <!-- Heatmap will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="analysis-grid">
+            <div class="chart-container">
+                <h3 class="chart-title">Distinct Zones by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="zonesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Customer Distribution by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="customersChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Territory Distribution by Region</h3>
+                <div class="chart-wrapper">
+                    <canvas id="territoriesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Customer Type Distribution</h3>
+                <div class="chart-wrapper">
+                    <canvas id="customerTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Distributor Category Analysis</h3>
+                <div class="chart-wrapper">
+                    <canvas id="distributorCategoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Regional Market Share</h3>
+                <div class="chart-wrapper">
+                    <canvas id="marketShareChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-tables">
+            <div class="table-container">
+                <h3 class="chart-title">Zones by Region Analysis</h3>
+                <table class="data-table" id="zonesTable">
+                    <!-- Table will be populated by JavaScript -->
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="chart-title">Customer Distribution Summary</h3>
+                <table class="data-table" id="customersTable">
+                    <!-- Table will be populated by JavaScript -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
